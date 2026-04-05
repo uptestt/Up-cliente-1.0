@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   KeyboardAvoidingView, Platform, Pressable, ActivityIndicator,
-  Dimensions, Animated, StatusBar, Keyboard, TouchableWithoutFeedback,
+  Dimensions, Animated, StatusBar,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -115,7 +115,6 @@ export default function LoginScreen() {
   };
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
     <View style={s.root}>
       <StatusBar barStyle="light-content" backgroundColor="#C94E00" />
 
@@ -259,7 +258,6 @@ export default function LoginScreen() {
         </Animated.View>
       )}
     </View>
-    </TouchableWithoutFeedback>
   );
 }
 
