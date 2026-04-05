@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "UP Cliente",
+    "slug": "mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "upcliente",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#E86200"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.replit.upcliente",
+      "buildNumber": "3",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Usamos sua localização para calcular a distância até os restaurantes e estimar o tempo de entrega.",
+        "NSLocationAlwaysUsageDescription": "Usamos sua localização para rastrear o pedido em tempo real.",
+        "NSCameraUsageDescription": "Usamos a câmera para atualizar sua foto de perfil.",
+        "NSPhotoLibraryUsageDescription": "Acessamos sua galeria para atualizar sua foto de perfil."
+      }
+    },
+    "android": {
+      "package": "app.replit.upcliente",
+      "versionCode": 1,
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/images/icon.png",
+      "backgroundColor": "#E86200"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "origin": "https://replit.com/"
+        }
+      ],
+      "expo-font",
+      "expo-web-browser",
+      "expo-video"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
