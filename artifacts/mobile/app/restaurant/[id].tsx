@@ -480,7 +480,7 @@ export default function RestaurantScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { addItem, items, updateQuantity, restaurantId, totalItems, subtotal } = useCart();
+  const { addItem, items, updateQuantity, restaurantId, totalItems, subtotal, setDeliveryFee } = useCart();
 
   const [restaurant, setRestaurant] = useState<any>(null);
   const [products, setProducts] = useState<any[]>([]);
@@ -500,6 +500,7 @@ export default function RestaurantScreen() {
       fetchProducts(id as string),
     ]);
     setRestaurant(rest);
+    if (rest) setDeliveryFee(rest.delivery_fee ?? 0);
     setProducts(prods);
     const cats = [...new Set(prods.map((p: any) => p.category).filter(Boolean))];
     setCategories(cats as string[]);

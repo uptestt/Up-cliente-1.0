@@ -70,7 +70,8 @@ export async function fetchTopRestaurants(): Promise<ReturnType<typeof normalize
   try {
     const { data: orders } = await supabase
       .from('orders')
-      .select('restaurant_id');
+      .select('restaurant_id')
+      .limit(500);
     const counts: Record<string, number> = {};
     (orders || []).forEach((o: any) => {
       if (o.restaurant_id) counts[o.restaurant_id] = (counts[o.restaurant_id] || 0) + 1;
@@ -212,7 +213,8 @@ export async function fetchTopProducts(): Promise<Array<{
   try {
     const { data: orderItems } = await supabase
       .from('order_items')
-      .select('product_id, product_name, quantity');
+      .select('product_id, product_name, quantity')
+      .limit(1000);
     if (!orderItems || orderItems.length === 0) return [];
 
     const counts: Record<string, { qty: number; name: string }> = {};

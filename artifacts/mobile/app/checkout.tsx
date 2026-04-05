@@ -8,14 +8,13 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Colors, Radius, Shadow, Fonts } from '../constants/theme';
+import { Colors, Radius, Shadow, Fonts, Gradient, calcServiceFee, fmtBRL } from '../constants/theme';
 import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
 import { createOrder } from '../services/orderService';
 import { fetchSavedAddress, updateUserProfile, fetchAddresses } from '../services/profileService';
 
-const DELIVERY_FEE = 4.99;
-const ADDR_KEY     = '@upcliente:last_address_v2';
+const ADDR_KEY = '@upcliente:last_address_v2';
 
 const PAYMENT_METHODS = [
   { id: 'pix',         label: 'PIX',              sub: 'Aprovação imediata',  icon: 'qr-code-2',   color: '#16A34A' },
@@ -59,7 +58,7 @@ export default function CheckoutScreen() {
   const router  = useRouter();
   const insets  = useSafeAreaInsets();
   const { user } = useAuth();
-  const { items, restaurantId, restaurantName, subtotal, clearCart } = useCart();
+  const { items, restaurantId, restaurantName, subtotal, deliveryFee, clearCart } = useCart();
 
   const [addr,          setAddr]          = useState<AddrForm>(emptyForm);
   const [errors,        setErrors]        = useState<Record<string, string>>({});
@@ -78,7 +77,8 @@ export default function CheckoutScreen() {
   const [prevAddresses, setPrevAddresses] = useState<string[]>([]);
   const [selectedPrev,  setSelectedPrev]  = useState<number | null>(null); // null = novo
 
-  const total = subtotal + DELIVERY_FEE;
+  const serviceFee = items.length > 0 ? calcServiceFee(subtotal) : 0;
+  const total      = subtotal + (items.length > 0 ? deliveryFee : 0) + serviceFee;
 
   const clearErr = (key: string) => setErrors((e) => ({ ...e, [key]: undefined as any }));
 
@@ -278,7 +278,8 @@ export default function CheckoutScreen() {
           total_price:  product.price * quantity,
         })),
         subtotal,
-        delivery_fee: DELIVERY_FEE,
+        delivery_fee: deliveryFee,
+        service_fee:  serviceFee,
         total,
         delivery_address: deliveryAddress,
         payment_method:   paymentMethod,
@@ -618,11 +619,26 @@ export default function CheckoutScreen() {
 
               <View style={[s.section, { gap: 10 }]}>
                 <Text style={s.sectionTitle}>Resumo</Text>
-                <View style={s.sumRow}><Text style={s.sumLabel}>Subtotal</Text><Text style={s.sumVal}>R$ {subtotal.toFixed(2)}</Text></View>
-                <View style={s.sumRow}><Text style={s.sumLabel}>Entrega</Text><Text style={s.sumVal}>R$ {DELIVERY_FEE.toFixed(2)}</Text></View>
+                <View style={s.sumRow}><Text style={s.sumLabel}>Subtotal</Text><Text style={s.sumVal}>R$ {fmtBRL(subtotal)}</Text></View>
+                <View style={s.sumRow}>
+                  <Text style={s.sumLabel}>Entrega</Text>
+                  {deliveryFee === 0
+                    ? <Text style={[s.sumVal, { color: Colors.success }]}>Grátis</Text>
+                    : <Text style={s.sumVal}>R$ {fmtBRL(deliveryFee)}</Text>
+                  }
+                </View>
+                <View style={s.sumRow}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <Text style={s.sumLabel}>Taxa de serviço</Text>
+                    <View style={{ backgroundColor: Colors.primaryBg, borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 }}>
+                      <Text style={{ fontSize: 10, fontFamily: Fonts.bold, color: Colors.primary }}>5%</Text>
+                    </View>
+                  </View>
+                  <Text style={s.sumVal}>R$ {fmtBRL(serviceFee)}</Text>
+                </View>
                 <View style={[s.sumRow, { borderTopWidth: 1, borderTopColor: Colors.border, paddingTop: 10 }]}>
                   <Text style={s.totalLabel}>Total</Text>
-                  <Text style={s.totalVal}>R$ {total.toFixed(2)}</Text>
+                  <Text style={s.totalVal}>R$ {fmtBRL(total)}</Text>
                 </View>
               </View>
             </>
